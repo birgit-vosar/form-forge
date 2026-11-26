@@ -166,7 +166,7 @@ export default function FormsPage() {
                                             <p className='font-mono text-md font-semibold'>Back</p>
                                         </button>
                                         <div className='flex flex-row gap-3 items-center'>
-                                            <p className='font-mono text-md font-semibold'>FormForge | {form?.title}</p>
+                                            <p className='font-mono text-md font-semibold'>FormForge</p>
                                         </div>
                                     </div>
                                 </div>
@@ -180,7 +180,7 @@ export default function FormsPage() {
                                             <div className='flex-1 flex flex-col gap-4 '>
                                                 <div className='px-2 mb-2 pt-2 flex items-center'>
                                                     <div className='flex flex-col py-1 gap-4 w-full'>
-                                                        <p className='font-mono text-xl font-semibold'>{form?.title}</p>
+                                                        <p className='font-mono text-xl font-semibold whitespace-pre-line'>{form?.title}</p>
                                                         <p className='text-black/75 font-mono text-md font-semibold field-sizing-content
                                                                      placeholder:font-semibold focus:outline-none resize-none
                                                                     break-words whitespace-pre-wrap overflow-hidden'>{form?.description}</p>

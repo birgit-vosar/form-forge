@@ -46,7 +46,7 @@ export default function Nav() {
                     <Link key={item.href} href={item.href} className={`cursor-pointer items-center flex flex-row py-2 w-full rounded-xl gap-3 pl-2 mr-18 text-sm active:opacity-50 
                             ${pathname === item.href
                             ? 'bg-[#95d1c5] font-semibold font-sans text-gray-800 hover:bg-[#87cbbe] hover:border-gray-500 border-[#95d1c5] border'
-                            : 'font-semibold font-sans text-gray-800 hover:bg-[#87cbbe] hover:border-gray-500 hover:border hover:text-gray-700  transition duration-100'
+                            : 'font-semibold font-sans text-gray-800 hover:bg-[#87cbbe] hover:border-gray-500 hover:border hover:text-gray-700 transition duration-100 border-[#B7E0D8] border'
                         }`}>
                         {item.icon}
                         {item.label}

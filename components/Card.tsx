@@ -24,11 +24,9 @@ export default function Card({ id, title, isLive, responseAmount, lastResponse, 
     return (
         <div className='flex min-w-0 flex-col h-full shadow-sm border rounded-xl border-gray-300 bg-white p-6 gap-2 hover:scale-101 hover:shadow-md/5 transition-all duration-200 ease-in-out'>
             <div className="flex justify-between">
-                <div className="p-2 border border-gray-300 rounded-md shrink-0">
-                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="size-6">
-                        <path strokeLinecap="round" strokeLinejoin="round" d="m6.75 7.5 3 2.25-3 2.25m4.5 0h3m-9 8.25h13.5A2.25 2.25 0 0 0 21 18V6a2.25 2.25 0 0 0-2.25-2.25H5.25A2.25 2.25 0 0 0 3 6v12a2.25 2.25 0 0 0 2.25 2.25Z" />
-                    </svg>
-                </div>
+                <div className="flex flex-col mt-2">
+                <p className="text-md font-semibold whitespace-pre-line min-h-14">{title.length > 40 && !title.includes('\n') ? `${title.slice(0, 40)}...` : title}</p>
+            </div>
                 <div className="flex flex-row gap-4">
                     {isLive === true ? (<div className="shrink-0 whitespace-nowrap text-sm font-mono font-semibold border rounded-xl bg-[#B7E0D8] border-[#87cbbe] py-1 px-2 h-fit">
                         Live
@@ -39,10 +37,7 @@ export default function Card({ id, title, isLive, responseAmount, lastResponse, 
                 </div>
 
             </div>
-            <div className="flex flex-col mt-4">
-                <p className="text-md font-semibold">{title}</p>
-                <p className="text-sm text-gray-600">Quick info about what happens if you click here</p>
-            </div>
+            
             <div className="flex flex-wrap gap-x-2 justify-between text-sm text-gray-600 mt-2">
                 <div className="flex gap-1 whitespace-nowrap">{responseAmount ? responseAmount : ''}
                     <p>Responses</p> 
