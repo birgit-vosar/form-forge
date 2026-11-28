@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server"
 import { pool } from '@/lib/db'
 import { SessionData, sessionOptions } from "@/lib/sessions"
 import { getIronSession } from "iron-session"
+import { optionNameDraftSchema } from "@/lib/fieldHelpers"
 
 export async function POST(req: NextRequest, context: { params: Promise<{ formId: string, fieldId: string }> }) {
     const session = await getIronSession<SessionData>(req, new NextResponse(), sessionOptions)
@@ -89,10 +90,23 @@ export async function PATCH(req: NextRequest, context: { params: Promise<{ formI
 
         const { optionId, update } = await req.json()
 
+        if (update.label !== undefined) {
+            await pool.query(
+                'UPDATE field_options f_o SET label = $1 FROM forms WHERE forms.id = f_o.form_id AND f_o.field_id = $2 AND f_o.id = $3 AND forms.user_id = $4', [update.label, fieldId, optionId, userId]
+            )
+        }
 
-        await pool.query(
-            'UPDATE field_options f_o SET label = $1 FROM forms WHERE forms.id = f_o.form_id AND f_o.field_id = $2 AND f_o.id = $3 AND forms.user_id = $4', [update.label, fieldId, optionId, userId]
-        )
+        if (update.name !== undefined) {
+            const parsedName = optionNameDraftSchema.safeParse({ name: update.name })
+            if (!parsedName.success) {
+                return NextResponse.json({ error: 'Name cannot be empty' }, { status: 400 })
+            }
+            
+            await pool.query(
+                'UPDATE field_options f_o SET name = $1 FROM forms WHERE forms.id = f_o.form_id AND f_o.field_id = $2 AND f_o.id = $3 AND forms.user_id = $4', [update.name, fieldId, optionId, userId]
+            )
+        }
+
 
 
         const result = await pool.query(

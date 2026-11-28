@@ -15,10 +15,18 @@ export function isValidEmail( value: string ): boolean {
 }
 
 export function getOptionValue(option: FieldOption) {
-    return option.value || option.label
+    return option.name || option.label
 }
 
 export const fieldNameDraftSchema = z.object({
+    name: z
+        .string()
+        .min(1, 'Name cannot be empty')
+        .max(50, 'Name can be at most 50 characters')
+        .regex(/^[a-z0-9_]+$/, 'Name can only contain lowercase letters, numbers, empty spaces and underscores')
+})
+
+export const optionNameDraftSchema = z.object({
     name: z
         .string()
         .min(1, 'Name cannot be empty')

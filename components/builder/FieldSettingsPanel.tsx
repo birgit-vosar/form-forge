@@ -9,12 +9,13 @@ interface FieldSettingsPanelProps {
     addOption: (props: number) => void,
     deleteOption: (optionId: number, fieldId: number) => void
     updateOption: (props: OptionsUpdateProps) => void
+    optionErrors: number[]
 }
 
 
 
 
-export default function FieldSettingsPanel({ selectedField, onUpdate, addOption, deleteOption, updateOption }: FieldSettingsPanelProps) {
+export default function FieldSettingsPanel({ selectedField, onUpdate, addOption, deleteOption, updateOption, optionErrors }: FieldSettingsPanelProps) {
     const [isOpen, setIsOpen] = useState<boolean>(true)
     if (!selectedField) {
         return (
@@ -81,7 +82,7 @@ export default function FieldSettingsPanel({ selectedField, onUpdate, addOption,
                             placeholder='Enter a label...' value={selectedField.label}></input>
                     </div>
                     {fieldConfig.hasOptions && (<OptionsListEditor fieldId={selectedField.id} fieldOptions={selectedField.options ?? []} addOption={() => addOption(selectedField.id)}
-                        deleteOption={deleteOption} updateOption={updateOption} />)
+                        deleteOption={deleteOption} updateOption={updateOption} optionErrors={optionErrors}/>)
                     }
                     <div className='flex flex-col w-full gap-2 mx-4 my-3'>
                         <p className='font-sans font-semibold text-black/75 text-sm'>Name</p>

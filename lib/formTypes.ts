@@ -19,7 +19,8 @@ export type FormIssue = {
 export type FieldIssue = {
     scope: 'field',
     fieldId: number,
-    message: string
+    message: string,
+    optionIds?: number[]
 }
 
 export type PublishIssues = FormIssue | FieldIssue

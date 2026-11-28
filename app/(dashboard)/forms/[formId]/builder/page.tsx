@@ -14,7 +14,6 @@ export default function DashboardPage() {
     const [loading, setLoading] = useState(true)
     const [saving, setSaving] = useState(false)
     const [error, setError] = useState<string>('')
-    const [fieldErrors, setFieldErrors] = useState<Record<number, string>>([])
     const [form, setForm] = useState<Form | null>(null)
 
     const debounceRef = useRef<ReturnType<typeof setTimeout>>(null)
@@ -29,13 +28,16 @@ export default function DashboardPage() {
     const debounceRefMap = useRef<Record<number, ReturnType<typeof setTimeout>>>({})
     const isMountedMap = useRef<Record<number, boolean>>({})
     const [title, setTitle] = useState('')
+    const [titleError, setTitleError] = useState<boolean>(false)
     const [description, setDescription] = useState<string | null>('')
     const [footerNote, setFooterNote] = useState<string | null>('')
     const [topic, setTopic] = useState<string | null>(form?.topic ?? '')
     const [published, setPublished] = useState<boolean | undefined>(undefined)
-    
+
 
     const [fields, setFields] = useState<Field[]>([])
+    const [fieldErrors, setFieldErrors] = useState<Record<number, string>>({})
+    const [optionErrorIds, setOptionErrorIds] = useState<number[]>([])
     const [selectedFieldId, setSelectedFieldId] = useState<number | null>(null)
     const selectedField = fields.find(field => field.id === selectedFieldId) ?? null
 
@@ -362,7 +364,7 @@ export default function DashboardPage() {
 
                 if (!res.ok) {
                     if (res.status === 400) {
-                        setError('Update format is incorrect.')
+                        setError('Option name cannot be empty.')
                     } else {
                         setError('Something went wrong saving the form — please try again.')
                     }
@@ -430,6 +432,7 @@ export default function DashboardPage() {
         const currentTitle = (title || form?.title || '').trim()
         if (currentTitle === '' || currentTitle === 'Untitled form') {
             issues.push({ scope: 'form', message: 'Give your form a title before publishing' })
+            setTitleError(true)
         }
 
         if (fields.length === 0) {
@@ -437,8 +440,23 @@ export default function DashboardPage() {
         }
 
         for (const field of fields) {
-            if (FIELD_TYPE_CONFIG[field.type].hasOptions && !field.options?.length) {
+            if (!FIELD_TYPE_CONFIG[field.type].hasOptions) continue
+            const options = field.options ?? []
+
+            if (options.length === 0) {
                 issues.push({ scope: 'field', fieldId: field.id, message: 'Must have at least one option' })
+                continue
+            }
+
+            const hasEmptyName = options.filter(opt => !opt.name?.trim())
+            if (hasEmptyName.length > 0) {
+                issues.push({ scope: 'field', fieldId: field.id, message: 'All options need a name', optionIds: hasEmptyName.map(opt => opt.id) })
+                continue
+            }
+
+            const names: string[] = options.map(opt => opt.name?.trim().toLowerCase())
+            if (new Set(names).size !== names.length) {
+                issues.push({ scope: 'field', fieldId: field.id , message: 'Option names must be unique' })
             }
         }
 
@@ -447,9 +465,10 @@ export default function DashboardPage() {
 
     async function handlePublish() {
         try {
-
+            setTitleError(false)
             setError('')
             setFieldErrors({})
+            setOptionErrorIds([])
 
             if (!published) {
                 const issues = publishCheck()
@@ -465,6 +484,7 @@ export default function DashboardPage() {
                     setFieldErrors(
                         Object.fromEntries(fieldIssues.map((issue) => [issue.fieldId, issue.message]))
                     )
+                    setOptionErrorIds(fieldIssues.flatMap(issue => issue.optionIds ?? []))
                     if (fieldIssues.length > 0) setSelectedFieldId(fieldIssues[0].fieldId)
 
                     return
@@ -575,13 +595,13 @@ export default function DashboardPage() {
                                     <FieldTypeMenu onAddField={handleAddField} />
                                     <div className='flex-1 self-start flex flex-col'>
                                         <div className={error ? 'block flex bg-red-500/20 flex-1 max-h-10 border-b-2 border-red-300 py-2 px-4' : 'hidden'}>
-                                            <p className='text-red-400 font-sans text-sm lowercase first-letter:uppercase'>{error}</p>
+                                            <p className='text-red-600 font-sans text-sm lowercase first-letter:uppercase'>{error}</p>
                                         </div>
                                         <div className='bg-[#B7E0D8] flex-1 flex flex-row mx-6 lg:mx-10 px-4 py-6 my-6 border rounded-xl border-[#8ed0b8] text-sm shadow-lg'>
                                             <div className='flex-1 flex flex-col gap-4 '>
-                                                <div className='flex flex-row items-top gap-4 '>
+                                                <div className='flex flex-row items-top gap-2 '>
                                                     <textarea
-                                                    rows={2}
+                                                        rows={2}
                                                         className='text-black font-mono text-lg font-semibold max-w-xl break-all min-h-8 max-h-14 overflow-hidden resize-none
                                                                     placeholder:font-mono placeholder:text-md placeholder:font-semibold placeholder:text-black focus:outline-none'
                                                         style={{ width: `${Math.max(titleLength, 3) + 1}ch` }}
@@ -592,15 +612,20 @@ export default function DashboardPage() {
                                                             const twoLines = e.target.value.split('\n').slice(0, 2).join('\n')
                                                             if (twoLines !== e.target.value) e.target.value = twoLines
                                                             setTitle(twoLines === '' ? form.title : twoLines)
-                                                        }} 
+                                                        }}
                                                         onKeyDown={(e) => {
                                                             if (e.key === 'Enter' && e.currentTarget.value.includes('\n')) {
                                                                 e.preventDefault()
                                                             }
-                                                        }}/>
-                                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="#659785" className="size-5 mt-1">
+                                                        }} />
+                                                    {titleError 
+                                                    ? (<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="#d70000" className="size-5 mt-1">
                                                         <path strokeLinecap="round" strokeLinejoin="round" d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L10.582 16.07a4.5 4.5 0 0 1-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 0 1 1.13-1.897l8.932-8.931Zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0 1 15.75 21H5.25A2.25 2.25 0 0 1 3 18.75V8.25A2.25 2.25 0 0 1 5.25 6H10" />
-                                                    </svg>
+                                                    </svg>) 
+                                                    : (<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="#659785" className="size-5 mt-1">
+                                                        <path strokeLinecap="round" strokeLinejoin="round" d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L10.582 16.07a4.5 4.5 0 0 1-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 0 1 1.13-1.897l8.932-8.931Zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0 1 15.75 21H5.25A2.25 2.25 0 0 1 3 18.75V8.25A2.25 2.25 0 0 1 5.25 6H10" />
+                                                    </svg>)}
+
                                                 </div>
                                                 <div className='flex flex-row items-end gap-4 mb-4'>
                                                     <textarea
@@ -648,7 +673,7 @@ export default function DashboardPage() {
                                         <div className='flex flex-col gap-2 divide-y divide-gray-300 w-full'>
                                             <FormSettingsPanel key={form.id} form={form} onUpdateForm={handleUpdateForm} published={published} />
                                             <FieldSettingsPanel key={selectedFieldId} selectedField={selectedField} onUpdate={handleUpdateField} addOption={handleAddOption}
-                                                deleteOption={handleDeleteOption} updateOption={handleUpdateOption} />
+                                                deleteOption={handleDeleteOption} updateOption={handleUpdateOption} optionErrors={optionErrorIds}/>
                                         </div>
 
                                     </div>

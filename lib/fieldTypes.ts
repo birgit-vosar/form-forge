@@ -12,7 +12,7 @@ export interface FieldOption {
     id: number,
     field_id: number,
     label: string,
-    value: string | null,
+    name: string | undefined,
     order_index: number
 }
 
@@ -56,7 +56,7 @@ export interface FieldUpdateProps {
 export interface OptionsUpdateProps {
   fieldId: number,
   optionId: number,
-  update: Partial<Pick<FieldOption, 'label' | 'value'>>
+  update: Partial<Pick<FieldOption, 'label' | 'name'>>
 }
 
 interface FieldTypeConfig {

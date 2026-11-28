@@ -30,7 +30,7 @@ export async function GET(req: NextRequest, context: { params: Promise<{ formId:
         )
 
         const optionsRes = await pool.query(
-            'SELECT f_o.id, f_o.field_id, f_o.label, f_o.order_index, f_o.value FROM field_options f_o JOIN forms ON forms.id = f_o.form_id WHERE f_o.form_id = $1 AND forms.user_id = $2 ORDER BY f_o.order_index ASC', [formId, userId]
+            'SELECT f_o.id, f_o.field_id, f_o.label, f_o.order_index, f_o.name FROM field_options f_o JOIN forms ON forms.id = f_o.form_id WHERE f_o.form_id = $1 AND forms.user_id = $2 ORDER BY f_o.order_index ASC', [formId, userId]
         )
 
         const form = formsRes.rows[0]
